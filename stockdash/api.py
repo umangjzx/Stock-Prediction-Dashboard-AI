@@ -5,7 +5,7 @@ import os
 
 from fastapi import FastAPI, HTTPException, Query
 
-from . import data
+from . import data, live
 from .evaluate import evaluate, latest_forecast
 from .report import DISCLAIMER, Reporter
 
@@ -15,8 +15,12 @@ fetch = data.fetch   # replaceable in tests
 
 
 def _prices(ticker: str, years: int):
+    return _prices_meta(ticker, years)[0]
+
+
+def _prices_meta(ticker: str, years: int):
     try:
-        return fetch(ticker, years)
+        return live.get(ticker, years, fetch)
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
     except Exception as exc:
@@ -30,13 +34,15 @@ def health():
 
 @app.get("/evaluate")
 def evaluate_ep(ticker: str = Query(min_length=1, max_length=15), years: int = Query(5, ge=2, le=20)):
-    res = evaluate(_prices(ticker, years))
-    return {"ticker": ticker.upper(), "models": res, "report": reporter.write(ticker, res)}
+    df, meta = _prices_meta(ticker, years)
+    res = evaluate(df)
+    return {"ticker": ticker.upper(), "models": res, "report": reporter.write(ticker, res), "data": meta}
 
 
 @app.get("/forecast")
 def forecast_ep(ticker: str = Query(min_length=1, max_length=15), years: int = Query(5, ge=2, le=20)):
-    return {"ticker": ticker.upper(), **latest_forecast(_prices(ticker, years)), "disclaimer": DISCLAIMER}
+    df, meta = _prices_meta(ticker, years)
+    return {"ticker": ticker.upper(), **latest_forecast(df), "data": meta, "disclaimer": DISCLAIMER}
 
 
 if __name__ == "__main__":
