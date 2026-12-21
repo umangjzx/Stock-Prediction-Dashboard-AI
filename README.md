@@ -55,3 +55,11 @@ Research only, not financial advice. The original script (`FE PROJECT-LAPTOP-ICG
 ```bash
 pip install -r requirements-dev.txt && python -m pytest     # 11 tests, no network (synthetic prices)
 ```
+
+### Live prices: cache, freshness, outage handling
+
+Prices come live from Yahoo Finance (`yfinance`, free, no key). A `(ticker, years)` history is now fetched at most once per
+`PRICE_TTL_S` (default 900 s) instead of on every request, which is faster and avoids rate limiting. If Yahoo fails, the last good copy is
+served and marked `"cache": "stale"` (an unknown ticker still returns 400). Every `/evaluate` and `/forecast` response includes
+`data: {cache, age_s, last_bar, business_days_old, stale_data}` so you can see how fresh the last bar is; `stale_data` turns true after 4+ business days.
+Yahoo is an unofficial source with no uptime guarantee, and daily bars end at the last close, not the current tick.
