@@ -1,10 +1,10 @@
-# 📈 Stock Prediction Dashboard using AI & Technical Analysis
+# 📈 Stock Prediction using AI & Technical Analysis
 
-A full-featured Python-based dashboard for stock price prediction using both **machine learning (ML)** and **deep learning (DL)** models, enriched with technical indicators and candlestick visualizations.
+A Python command-line script (v1) that prompts for a stock ticker and draws technical-indicator and candlestick charts (matplotlib and `mplfinance`) while training **machine learning (ML)** and **deep learning (DL)** models for price prediction. A separate JSON API (v2, `stockdash/`, FastAPI) provides forecast evaluation; there is no web UI.
 
 ## 🚀 Features
 
-- 📊 **Technical Indicator Dashboard**: Visualizes Bollinger Bands, Moving Averages, RSI, and MACD.
+- 📊 **Technical Indicator Charts**: Visualizes Bollinger Bands, Moving Averages, RSI, and MACD.
 - 🕯️ **Candlestick Charts**: Styled charts with volume overlays using `mplfinance`.
 - 🔍 **Machine Learning Models**:
   - Linear Regression
@@ -59,7 +59,7 @@ flowchart LR
 ## 📌 Installation
 
 ```bash
-git clone https://github.com/your-username/Stock-Prediction-Dashboard-AI.git
+git clone https://github.com/umangjzx/Stock-Prediction-Dashboard-AI.git
 cd Stock-Prediction-Dashboard-AI
 pip install -r requirements.txt
 
