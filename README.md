@@ -1,10 +1,10 @@
-# 📈 Stock Prediction Dashboard using AI & Technical Analysis
+# 📈 Stock Prediction using AI & Technical Analysis
 
-A full-featured Python-based dashboard for stock price prediction using both **machine learning (ML)** and **deep learning (DL)** models, enriched with technical indicators and candlestick visualizations.
+A Python command-line script (v1) that prompts for a stock ticker and draws technical-indicator and candlestick charts (matplotlib and `mplfinance`) while training **machine learning (ML)** and **deep learning (DL)** models for price prediction. A separate JSON API (v2, `stockdash/`, FastAPI) provides forecast evaluation; there is no web UI.
 
 ## 🚀 Features
 
-- 📊 **Technical Indicator Dashboard**: Visualizes Bollinger Bands, Moving Averages, RSI, and MACD.
+- 📊 **Technical Indicator Charts**: Visualizes Bollinger Bands, Moving Averages, RSI, and MACD.
 - 🕯️ **Candlestick Charts**: Styled charts with volume overlays using `mplfinance`.
 - 🔍 **Machine Learning Models**:
   - Linear Regression
@@ -18,10 +18,48 @@ A full-featured Python-based dashboard for stock price prediction using both **m
 - 🧠 **Ensemble Predictions**: Blends model outputs for improved accuracy.
 - 🔔 **Buy/Sell Signal Generation**: Based on predictions and indicator crossovers.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph v1["v1 command line script"]
+        TICK["Ticker typed at prompt"]
+        SCRIPT["FE PROJECT-LAPTOP-ICGDI1TD.py<br/>indicators, ML models, LSTM, ensemble"]
+        PLOTS["matplotlib and mplfinance charts"]
+        TICK --> SCRIPT --> PLOTS
+    end
+    subgraph v2["v2 stockdash API"]
+        CLIENT["Client"]
+        API["FastAPI api.py<br/>GET /health, /evaluate, /forecast"]
+        LIVE["live.py<br/>cache, TTL 900 s, stale fallback"]
+        DATA["data.py<br/>fetch and clean"]
+        FEAT["features.py<br/>returns, RSI, MACD, Bollinger"]
+        EVAL["evaluate.py<br/>walk forward Ridge and GBM, verdict"]
+        REP["report.py Reporter"]
+        LLM["llm.py<br/>optional LLM"]
+        CLIENT --> API
+        API --> LIVE
+        LIVE -->|"cache miss"| DATA
+        API --> EVAL
+        EVAL --> FEAT
+        API --> REP
+        REP -.->|"optional reword"| LLM
+    end
+    YF["Yahoo Finance via yfinance"]
+    SCRIPT --> YF
+    DATA --> YF
+```
+
+- **v1 script**: `FE PROJECT-LAPTOP-ICGDI1TD.py` (prompts for a ticker, pulls prices and fundamentals from `yfinance`, trains the ML models and LSTM, draws charts).
+- **API**: `stockdash/api.py` (FastAPI: `/health`, `/evaluate`, `/forecast`), served by the `Dockerfile`.
+- **Prices**: `stockdash/data.py` (yfinance download and cleaning) behind `stockdash/live.py` (in-memory cache, freshness flags, stale fallback).
+- **Modelling**: `stockdash/features.py`, `stockdash/evaluate.py` (walk-forward Ridge and gradient boosting against a verdict, plus latest next-day forecast).
+- **Report**: `stockdash/report.py` and `stockdash/llm.py` (rule text, optionally reworded by an OpenAI-compatible LLM when configured).
+
 ## 📌 Installation
 
 ```bash
-git clone https://github.com/your-username/Stock-Prediction-Dashboard-AI.git
+git clone https://github.com/umangjzx/Stock-Prediction-Dashboard-AI.git
 cd Stock-Prediction-Dashboard-AI
 pip install -r requirements.txt
 
